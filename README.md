@@ -168,6 +168,7 @@ Spy Agent membawa kanal riset lintas platform dari proyek Agent Reach. Daftar di
 | twitter | eksperimental | cari tweet, profil, tweet pengguna, thread | login |
 | facebook | eksperimental | cari, profil | login |
 | instagram | eksperimental | cari pengguna, profil, postingan pengguna | login |
+| threads | eksperimental · Beta | cari & baca postingan publik (scraping web, tanpa API resmi) | tidak ada; anti-bot agresif |
 
 - **default**: langsung jalan setelah dipasang.
 - **opsional**: nyalakan dengan mengatakan "add &lt;kanal&gt;" — apa pun yang dibutuhkan akan dipasang untuk Anda.
