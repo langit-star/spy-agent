@@ -1,5 +1,7 @@
 <div align="center">
 
+<a href="index.html"><strong>↗ BUKA UI INTERAKTIF SPY AGENT</strong></a> · [Live demo via GitHub Pages](https://langit-star.github.io/spy-agent/)
+
 <img src="docs/assets/spy-agent-mark.svg" alt="Spy Agent radar mark" width="90" height="90">
 
 <img src="docs/assets/spy-agent-hero.svg" alt="Spy Agent — Watch the signal" width="100%">
