@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Spy Agent — Watch the signal</title>
+  <desc id="desc">A glowing radar lens scans cards representing public web sources, with an offline snapshot comparison signal.</desc>
+  <defs>
+    <style>
+      .radar-sweep { transform-origin: 916px 260px; animation: radar-rotate 9s linear infinite; }
+      .signal-ping { transform-box: fill-box; transform-origin: center; animation: ping 2.8s ease-out infinite; }
+      .signal-ping.delay { animation-delay: 1.4s; }
+      @keyframes radar-rotate { to { transform: rotate(360deg); } }
+      @keyframes ping { 0%, 100% { opacity: .5; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
+      @media (prefers-reduced-motion: reduce) { .radar-sweep, .signal-ping { animation: none; } }
+    </style>
+    <linearGradient id="bg" x1="74" y1="18" x2="1074" y2="566" gradientUnits="userSpaceOnUse"><stop stop-color="#0A1722"/><stop offset=".53" stop-color="#102B36"/><stop offset="1" stop-color="#201D32"/></linearGradient>
+    <linearGradient id="beam" x1="811" y1="138" x2="1074" y2="401" gradientUnits="userSpaceOnUse"><stop stop-color="#70F5D0" stop-opacity=".42"/><stop offset="1" stop-color="#70F5D0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="lime" x1="90" y1="70" x2="402" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#B4FF70"/><stop offset="1" stop-color="#62F2C4"/></linearGradient>
+    <linearGradient id="scan" x1="770" y1="133" x2="995" y2="379" gradientUnits="userSpaceOnUse"><stop stop-color="#C4FF80"/><stop offset="1" stop-color="#66F1CC"/></linearGradient>
+    <filter id="glow" x="698" y="74" width="465" height="465" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="15"/></filter>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#A6EAD8" stroke-opacity=".06"/></pattern>
+  </defs>
+  <rect width="1200" height="520" rx="30" fill="url(#bg)"/>
+  <rect width="1200" height="520" rx="30" fill="url(#grid)"/>
+  <circle cx="970" cy="255" r="188" fill="#3BE8B5" fill-opacity=".16" filter="url(#glow)"/>
+  <path d="M0 431C182 372 347 499 565 429C771 362 934 398 1200 315V520H0V431Z" fill="#08141D" fill-opacity=".62"/>
+  <text x="74" y="74" fill="#9DEBCF" font-family="monospace" font-size="14" letter-spacing="4">FIELD NOTES / WEB INTELLIGENCE TOOLKIT</text>
+  <text x="72" y="176" fill="#F1F7F2" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="72" letter-spacing="-3">SPY AGENT</text>
+  <rect x="75" y="202" width="82" height="5" rx="2.5" fill="url(#lime)"/>
+  <text x="74" y="260" fill="#C5D6D1" font-family="Arial, Helvetica, sans-serif" font-size="25">Watch the signal.</text>
+  <text x="74" y="296" fill="#C5D6D1" font-family="Arial, Helvetica, sans-serif" font-size="25">Track what changed.</text>
+  <g transform="translate(74 352)">
+    <rect width="161" height="38" rx="19" fill="#B4FF70" fill-opacity=".12" stroke="#B4FF70" stroke-opacity=".45"/>
+    <circle cx="19" cy="19" r="5" fill="#B4FF70"/><text x="34" y="24" fill="#D9F8B9" font-family="monospace" font-size="14" letter-spacing="1">READ-ONLY</text>
+    <rect x="173" width="174" height="38" rx="19" fill="#66F1CC" fill-opacity=".10" stroke="#66F1CC" stroke-opacity=".42"/>
+    <path d="M194 13h14m-14 0 5-5m-5 5 5 5m15 4h-14m14 0-5-5m5 5-5 5" stroke="#9CEBDB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="222" y="24" fill="#BFEDE3" font-family="monospace" font-size="14" letter-spacing="1">OFFLINE DIFF</text>
+  </g>
+  <g opacity=".94">
+    <rect x="879" y="95" width="206" height="73" rx="15" transform="rotate(7 879 95)" fill="#F5E9C8"/>
+    <circle cx="908" cy="119" r="7" fill="#F07957"/><text x="927" y="124" transform="rotate(7 927 124)" fill="#28404A" font-family="monospace" font-size="13">PUBLIC WEB</text>
+    <path d="M905 143 1049 160" stroke="#52716D" stroke-opacity=".5" stroke-width="2"/>
+    <rect x="1001" y="208" width="157" height="70" rx="15" transform="rotate(-9 1001 208)" fill="#D7F1DF"/>
+    <circle cx="1027" cy="231" r="7" fill="#74BB91"/><text x="1045" y="236" transform="rotate(-9 1045 236)" fill="#28404A" font-family="monospace" font-size="13">SOURCE / 02</text>
+    <path d="m1024 250 101-16" stroke="#52716D" stroke-opacity=".5" stroke-width="2"/>
+  </g>
+  <circle cx="916" cy="260" r="143" stroke="#A7EBCF" stroke-opacity=".16" stroke-width="1.5"/>
+  <circle cx="916" cy="260" r="103" stroke="#A7EBCF" stroke-opacity=".22" stroke-width="1.5"/>
+  <circle cx="916" cy="260" r="62" stroke="#A7EBCF" stroke-opacity=".26" stroke-width="1.5"/>
+  <path d="M916 117V403M773 260H1059M815 159l202 202m0-202L815 361" stroke="#A7EBCF" stroke-opacity=".12"/>
+  <path d="M916 260 1017 159A143 143 0 0 1 1059 260H916Z" fill="url(#beam)"/>
+  <g class="radar-sweep">
+    <path d="M916 260 1017 159" stroke="url(#scan)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M916 260 1017 159A143 143 0 0 1 1059 260H916Z" fill="url(#beam)" opacity=".45"/>
+  </g>
+  <circle class="signal-ping" cx="916" cy="260" r="13" fill="#B4FF70"/>
+  <circle cx="916" cy="260" r="5" fill="#15323A"/>
+  <circle class="signal-ping delay" cx="1004" cy="184" r="5" fill="#F4A26F" stroke="#FFF0CB" stroke-width="3"/>
+  <circle class="signal-ping" cx="988" cy="307" r="4" fill="#69E9C2"/>
+  <circle class="signal-ping delay" cx="842" cy="227" r="4" fill="#D7F29A"/>
+  <path d="m883 370 22 19 40-49" stroke="#0A1722" stroke-opacity=".65" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m883 370 22 19 40-49" stroke="#B4FF70" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="75" y="471" fill="#89A8A3" font-family="monospace" font-size="13" letter-spacing="2">MULTI-SOURCE RESEARCH  /  CHANGE DETECTION  /  PRIVATE BY DESIGN</text>
+  <text x="1086" y="472" fill="#60837E" font-family="monospace" font-size="12" letter-spacing="2">SA—01</text>
+</svg>

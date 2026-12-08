@@ -1,4 +1,18 @@
-# Spy Agent
+<div align="center">
+
+<img src="docs/assets/spy-agent-mark.svg" alt="Spy Agent radar mark" width="90" height="90">
+
+<img src="docs/assets/spy-agent-hero.svg" alt="Spy Agent — Watch the signal" width="100%">
+
+### Cari sinyal di banyak sumber. Ketahui apa yang berubah.
+
+**Web intelligence toolkit · read-only · diff snapshot offline**
+
+[Mulai cepat](#mulai-cepat) · [Fitur unggulan](#fitur-pembeda-pantau-perubahan-antar-snapshot) · [Privasi](#privasi-dan-keamanan) · [Issues](https://github.com/langit-star/spy-agent/issues)
+
+</div>
+
+---
 
 **Spy Agent** adalah toolkit riset web untuk AI agent dan terminal: cari dan baca sumber dari berbagai platform, lalu bandingkan hasil riset tersimpan dari waktu ke waktu.
 
@@ -26,7 +40,7 @@ spy-agent read https://example.com
 
 Output perintah kanal mengikuti envelope JSON Agent Reach agar mudah diproses oleh agent.
 
-## Fitur pembeda: pantau perubahan antar-snapshot
+## Radar Perubahan — pantau snapshot riset
 
 Simpan hasil JSON dari pencarian/bacaan pada dua waktu yang berbeda, lalu bandingkan:
 
@@ -36,6 +50,15 @@ spy-agent diff --key title sebelum.json sesudah.json
 ```
 
 Input dapat berupa array objek langsung (`[{...}]`) atau envelope hasil Agent Reach yang memiliki `items`. Secara default setiap item dipasangkan lewat `url`; `--key title` tersedia bila judul lebih sesuai. Hasil JSON berisi ringkasan `added`, `removed`, `changed`, dan `unchanged`; bagian changed hanya menyebut kunci item dan nama bidang yang berbeda, bukan menyalin seluruh konten. Duplikasi identitas, kunci kosong, JSON rusak, dan berkas lebih dari 10 MiB ditolak dengan pesan jelas. Tidak ada jaringan yang diakses oleh perintah diff.
+
+## Jaringan sumber
+
+Spy Agent membawa kanal riset lintas platform dari proyek Agent Reach. Periksa kemampuan dan status pada instalasi Anda dengan `spy-agent channels`; kanal yang membutuhkan login atau dependensi akan terlihat sesuai konfigurasinya.
+
+```text
+  DISCOVER  ──────►  SAVE JSON  ──────►  COMPARE
+  multi-source       snapshot A/B         + / − / Δ
+```
 
 ## Kanal dan perintah upstream
 
