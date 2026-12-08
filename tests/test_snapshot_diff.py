@@ -21,7 +21,9 @@ def test_diff_reports_added_removed_changed_and_unchanged(tmp_path):
         {"url": "https://b", "title": "same"},
         {"url": "https://d", "title": "new item"},
     ]})
+
     result = compare_snapshots(before, after)
+
     assert result["summary"] == {
         "before": 3, "after": 3, "added": 1, "removed": 1, "changed": 1, "unchanged": 1
     }
@@ -61,6 +63,7 @@ def test_rejects_bad_item_shape(tmp_path):
 
 def test_cli_diff_emits_json(monkeypatch, capsys, tmp_path):
     from agent_reach.runtime import cli
+
     before = write(tmp_path / "before.json", [{"url": "same"}])
     after = write(tmp_path / "after.json", [{"url": "same", "title": "changed"}])
     monkeypatch.setattr(cli, "_SHOW_NOTICE", False)
@@ -72,6 +75,7 @@ def test_cli_diff_emits_json(monkeypatch, capsys, tmp_path):
 
 def test_cli_diff_invalid_input_returns_json_error(monkeypatch, capsys, tmp_path):
     from agent_reach.runtime import cli
+
     missing = tmp_path / "missing.json"
     monkeypatch.setattr(cli, "_SHOW_NOTICE", False)
     assert cli.main(["diff", str(missing), str(missing)]) == 1
