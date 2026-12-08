@@ -85,3 +85,29 @@ Contoh format perintah kanal: `spy-agent <kanal> <aksi> [argumen]`. Ketersediaan
 Spy Agent merupakan turunan dari [Panniantong/agent-reach](https://github.com/Panniantong/agent-reach), dilisensikan MIT. Pemberitahuan lisensi asli dipertahankan di [`LICENSE`](LICENSE). Lihat [`CHANGELOG.md`](CHANGELOG.md) dan dokumentasi di [`docs/`](docs/) untuk konteks upstream.
 
 Kontribusi dan isu: [GitHub Issues](https://github.com/langit-star/spy-agent/issues).
+
+## UI lokal: pencarian tersimpan
+
+GitHub Pages hanya menampilkan landing page statis; ia tidak menjalankan pencarian atau menerima hasil pribadi. Untuk memakai dashboard yang terhubung ke kanal lokal, pasang Spy Agent, lalu jalankan:
+
+```bash
+spy-agent watch
+```
+
+UI hanya listen di `127.0.0.1`; URL sesi yang dicetak di terminal bersifat privat. Jangan bagikan URL sesi tersebut. Pencarian dan snapshot disimpan privat di `~/.agent-reach/watches/` pada perangkat ini. Tidak ada server cloud tambahan.
+
+- Simpan kombinasi kanal, aksi, dan parameter lalu pilih **Jalankan** kapan saja.
+- Hasil aktual dan riwayat snapshot tampil di dashboard; setelah run berikutnya, URL/judul dicocokkan dan perubahan ditampilkan.
+- Monitor opsional dapat dijadwalkan setiap 1, 6, atau 24 jam selama UI lokal berjalan. Monitor berhenti saat server UI dihentikan.
+- Notifikasi browser bersifat opsional dan memerlukan izin browser. Notifikasi hanya muncul saat browser UI hidup/terbuka; tidak ada push di background setelah UI ditutup.
+
+Contoh simpan dan jalankan dari terminal:
+
+```bash
+spy-agent save "Spy Agent releases" github search --query "spy-agent"
+spy-agent saved
+spy-agent run <ID>
+spy-agent watch
+```
+
+Parameter yang dapat disimpan harus ditulis sebagai pasangan `--nama nilai`. Nama kanal/aksi dan argumen divalidasi terhadap definisi kanal lokal. Perubahan hasil hanya dapat dibandingkan bila item punya URL atau judul stabil.

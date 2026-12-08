@@ -1,0 +1,5 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+recursive-include agent_reach *.py *.js *.html
+recursive-include docs/assets *.svg

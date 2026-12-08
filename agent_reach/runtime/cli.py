@@ -45,29 +45,19 @@ _MANAGEMENT = (
 #: Budget for rebuilding a session after a native login exited 0 with no credential.
 _RECOVER_TIMEOUT = 30.0
 
-HELP = """agent-reach — internet access for AI agents (all output is JSON)
+HELP = """Spy Agent — local-first monitoring for public web/channel searches (all output is JSON)
 
-For agents:
-  agent-reach channels                    list channels, actions, params
-  agent-reach <channel> <action> [args]   e.g. agent-reach bilibili search python
-  agent-reach read <url>                  read a link with the matching channel
-  agent-reach diff <before.json> <after.json>  compare saved result snapshots
-  Search/read try declared public web routes first; --backend selects a site tool
-  --backend public-web                  public access only; no browser fallback
+  spy-agent channels                         list channels, actions, and parameters
+  spy-agent <channel> <action> [args]         run a channel action
+  spy-agent diff BEFORE.json AFTER.json       compare local result snapshots
+  spy-agent save NAME CHANNEL ACTION --key VALUE  save reusable search
+  spy-agent saved                             list saved searches
+  spy-agent run ID                            rerun a saved search
+  spy-agent delete ID                         delete a saved search
+  spy-agent watch                             open private local dashboard
 
-For the user:
-  agent-reach setup [--text]              install defaults and skill; --text displays the capability tables
-  agent-reach add <channel>               install channel dependencies and prepare its browser
-  agent-reach remove <channel>            remove a channel (defaults too) and what only it used
-  agent-reach login|logout <channel>      log in (the user does it) / forget the login
-  agent-reach browser setup|status|stop   headless shared browser; login opens a window
-  agent-reach browser profiles|use ID    choose an existing local login source
-  agent-reach skill [link|unlink <dir>]   where the agent skill is; link it for another AI, or unlink one for good
-  agent-reach doctor [--text]             status of every channel and installed tool versions (no network)
-  agent-reach check [channel] [--text]    live-test channels; --search tests search/jobs only
-  agent-reach update [--check]            upgrade Agent Reach, every added channel's tools and the skill
-  agent-reach configure <key> [value]     groq-key | openai-key | proxy | github-token | browser-port
-  agent-reach uninstall [--dry-run]       remove everything Agent Reach installed
+Search results and saved snapshots stay on your device. The UI is loopback-only.
+Run `spy-agent <channel> --help` for channel-specific options.
 """
 
 
@@ -562,6 +552,64 @@ def _cmd_diff(args: Sequence[str]) -> int:
         return _emit({"ok": False, "command": "diff", "error": str(exc)})
 
 
+
+def _cmd_watch(command: str, args: Sequence[str]) -> int:
+    try:
+        from agent_reach.watch_server import serve
+        from agent_reach.watch_store import (
+            WatchError,
+            delete_watch,
+            get_watch,
+            list_watches,
+            record_run,
+            save_watch,
+            validate_watch,
+        )
+        if command in {"watch", "ui"}:
+            parser = _Parser(prog="spy-agent watch", add_help=False)
+            parser.add_argument("--host", default="127.0.0.1")
+            parser.add_argument("--port", type=int, default=8765)
+            parser.add_argument("--no-browser", action="store_true")
+            ns = parser.parse_args(list(args))
+            return serve(ns.host, ns.port, open_browser=not ns.no_browser)
+        if command == "saved":
+            return _emit({"ok": True, "command": command, "watches": list_watches()})
+        parser = _Parser(prog=f"spy-agent {command}", add_help=False)
+        if command == "save":
+            parser.add_argument("name")
+            parser.add_argument("channel")
+            parser.add_argument("action")
+            ns, remainder = parser.parse_known_args(list(args))
+            if len(remainder) % 2:
+                return _emit({"ok": False, "command": command, "error": "params must be --key value pairs"})
+            params = {}
+            for i in range(0, len(remainder), 2):
+                key = remainder[i]
+                if not key.startswith("--") or len(key) < 3:
+                    return _emit({"ok": False, "command": command, "error": f"expected --param, got {key}"})
+                params[key[2:].replace("-", "_")] = remainder[i + 1]
+            clean = validate_watch(ns.channel, ns.action, params)
+            return _emit({"ok": True, "command": command, "watch": save_watch(ns.name, ns.channel, ns.action, clean)})
+        parser.add_argument("id")
+        ns = parser.parse_args(list(args))
+        if command == "delete":
+            return _emit({"ok": True, "command": command, "deleted": delete_watch(ns.id)})
+        watch = get_watch(ns.id)
+        channel = _channel(watch["channel"])
+        if channel is None:
+            return _emit({"ok": False, "command": command, "error": "saved channel is unavailable"})
+        result = run_action(channel, watch["action"], watch["params"], timeout=DEFAULT_TIMEOUT)
+        saved = record_run(ns.id, result)
+        return _emit({"ok": bool(result.get("ok")), "command": command, "watch": saved, "result": result})
+    except _ArgError as exc:
+        return _emit({"ok": False, "command": command, "error": str(exc)})
+    except WatchError as exc:
+        _emit({"ok": False, "command": command, "error": str(exc)})
+        return 0
+    except ValueError as exc:
+        return _emit({"ok": False, "command": command, "error": str(exc)})
+
+
 def main(argv: Sequence[str]) -> int:
     global _SHOW_NOTICE
 
@@ -576,6 +624,8 @@ def main(argv: Sequence[str]) -> int:
     head, rest = argv[0], argv[1:]
     if head == "diff":
         return _cmd_diff(rest)
+    if head in {"save", "saved", "run", "delete", "watch", "ui"}:
+        return _cmd_watch(head, rest)
     if head == "channels":
         return _cmd_channels(rest)
     if head == "check":
