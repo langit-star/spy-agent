@@ -32,6 +32,7 @@
 - [Kenapa Spy Agent?](#kenapa-spy-agent)
 - [🚀 Mulai cepat](#mulai-cepat)
 - [⚡ Fitur unggulan: pantau perubahan antar-snapshot](#fitur-unggulan-pantau-perubahan-antar-snapshot)
+- [🔭 Pencarian lintas-kanal](#pencarian-lintas-kanal)
 - [🌐 Jaringan sumber](#jaringan-sumber)
 - [🧩 Kanal dan perintah upstream](#kanal-dan-perintah-upstream)
 - [🖥️ UI lokal: pencarian tersimpan](#ui-lokal-pencarian-tersimpan)
@@ -126,6 +127,26 @@ Alur kerjanya:
   DISCOVER  ──────►  SAVE JSON  ──────►  COMPARE
   multi-source       snapshot A/B         + / − / Δ
 ```
+
+## Pencarian lintas-kanal
+
+Jalankan satu query ke banyak kanal sekaligus dan dapatkan **satu snapshot menyeluruh** yang langsung bisa di-`diff`:
+
+```bash
+spy-agent search "python agent framework"
+spy-agent search "python agent framework" --channels github,youtube --limit 10
+spy-agent search "python agent framework" --all --save snapshot.json
+```
+
+| Opsi | Fungsi |
+|---|---|
+| `--channels c1,c2` | batasi ke kanal tertentu (pisahkan dengan koma) |
+| `--limit N` | batas hasil per kanal |
+| `--all` | sertakan kanal opsional/eksperimental (bawaan: hanya level `default`) |
+| `--save PATH` | simpan snapshot JSON untuk dibandingkan nanti dengan `diff` |
+| `--include-errors` | sertakan detail error tiap kanal yang gagal |
+
+Setiap item hasil diberi bidang `source` (nama kanal) dan didedupikasi otomatis bila URL/judul yang sama ditemukan di lebih dari satu platform. Keluaran mengikuti envelope JSON Agent Reach, sehingga bisa langsung diproses agent atau disimpan lalu di-`diff` untuk melihat apa yang berubah dari waktu ke waktu.
 
 ## Jaringan sumber
 
