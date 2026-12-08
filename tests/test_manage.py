@@ -424,6 +424,28 @@ def test_old_shared_venv_only_loses_agent_reach(monkeypatch, tmp_path):
     assert ran[0][-4:] == ["uninstall", "-y", "-q", "agent-reach"]
 
 
+def test_spy_agent_source_checkout_uses_editable_update_path(monkeypatch):
+    monkeypatch.setattr(manage.Path, "resolve", lambda p: Path("/tmp/spy-agent/agent_reach/runtime/manage.py"))
+    monkeypatch.setattr(manage.Path, "exists", lambda p: True)
+    monkeypatch.setattr(manage.Path, "is_file", lambda p: str(p).endswith("/pyproject.toml"))
+    monkeypatch.setattr(manage.Path, "read_text", lambda p, **kwargs: '[project]\nname = "spy-agent"\n')
+    monkeypatch.setattr(manage, "__file__", "/tmp/spy-agent/agent_reach/runtime/manage.py")
+    # The checkout marker and project name identify this tree independently of installed metadata.
+    assert manage.install_method() == "editable"
+
+
+def test_agent_reach_distribution_still_detects_editable_install(monkeypatch):
+    from importlib import metadata
+
+    class Dist:
+        def read_text(self, name):
+            return '{"dir_info":{"editable":true}}'
+
+    monkeypatch.setattr(metadata, "distribution", lambda name: Dist() if name == "agent-reach" else (_ for _ in ()).throw(metadata.PackageNotFoundError(name)))
+    monkeypatch.setattr(manage.Path, "is_file", lambda p: False)
+    assert manage.install_method() == "editable"
+
+
 def test_update_without_new_release_still_upgrades_tools(env, monkeypatch):
     monkeypatch.setattr(manage, "update_check", lambda: {"current": "2.0.0", "latest": "2.0.0",
                                                          "update_available": False})

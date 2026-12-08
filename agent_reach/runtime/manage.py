@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -790,17 +791,33 @@ def update_check() -> dict:
 
 
 def install_method() -> str:
-    """How this copy of Agent Reach was installed: uv | editable | other."""
-    try:
-        from importlib.metadata import distribution
+    """How this copy is installed: uv | editable | other.
 
-        direct = distribution("agent-reach").read_text("direct_url.json") or "{}"
-        if json.loads(direct).get("dir_info", {}).get("editable"):
-            return "editable"
-    except Exception:  # noqa: BLE001
-        pass
+    Spy Agent is a separately named distribution now, but installations based on
+    the upstream Agent Reach package may still be present during migration.
+    """
+    from importlib.metadata import distribution
+
+    for package in ("spy-agent", "agent-reach"):
+        try:
+            direct = distribution(package).read_text("direct_url.json") or "{}"
+            if json.loads(direct).get("dir_info", {}).get("editable"):
+                return "editable"
+        except Exception:  # noqa: BLE001
+            pass
     if (Path(sys.prefix) / "uv-receipt.toml").is_file():
         return "uv"
+    # A source checkout need not have installed distribution metadata. Treat it
+    # as editable rather than attempting a self-upgrade from a nonexistent copy.
+    project = Path(__file__).resolve().parents[2]
+    pyproject = project / "pyproject.toml"
+    if (project / ".git").exists() and pyproject.is_file():
+        try:
+            if re.search(r'^name\s*=\s*["\']spy-agent["\']\s*$',
+                         pyproject.read_text(encoding="utf-8"), re.MULTILINE):
+                return "editable"
+        except OSError:
+            pass
     return "other"
 
 
