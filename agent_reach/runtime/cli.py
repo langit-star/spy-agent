@@ -50,6 +50,7 @@ HELP = """Spy Agent — local-first monitoring for public web/channel searches (
   spy-agent channels                         list channels, actions, and parameters
   spy-agent <channel> <action> [args]         run a channel action
   spy-agent diff BEFORE.json AFTER.json       compare local result snapshots
+  spy-agent search "QUERY" [--channels c1,c2]   cross-channel search → one snapshot
   spy-agent save NAME CHANNEL ACTION --key VALUE  save reusable search
   spy-agent saved                             list saved searches
   spy-agent run ID                            rerun a saved search
@@ -553,6 +554,39 @@ def _cmd_diff(args: Sequence[str]) -> int:
 
 
 
+def _cmd_search(args: Sequence[str]) -> int:
+    parser = _Parser(prog="search", add_help=False)
+    parser.add_argument("query", nargs="+")
+    parser.add_argument("--channels", default=None)
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    parser.add_argument("--save", default=None)
+    parser.add_argument("--include-errors", action="store_true")
+    parser.add_argument("--all", action="store_true",
+                        help="include optional/experimental channels, not just default-level")
+    try:
+        ns = parser.parse_args(list(args))
+    except _ArgError as exc:
+        return _emit({"ok": False, "command": "search", "error": str(exc)})
+    query = " ".join(ns.query)
+    from agent_reach.unified_search import search_unified
+
+    result = search_unified(
+        query,
+        channels=ns.channels,
+        limit=ns.limit,
+        timeout=ns.timeout,
+        include_errors=ns.include_errors,
+        default_only=not ns.all,
+    )
+    if ns.save:
+        from pathlib import Path
+
+        Path(ns.save).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        result = {**result, "saved_to": ns.save}
+    return _emit(result)
+
+
 def _cmd_watch(command: str, args: Sequence[str]) -> int:
     try:
         from agent_reach.watch_server import serve
@@ -632,6 +666,8 @@ def main(argv: Sequence[str]) -> int:
         return _cmd_check(rest)
     if head == "read":
         return _cmd_read(rest)
+    if head == "search":
+        return _cmd_search(rest)
     if head == "login":
         return _cmd_login(rest)
     if head == "logout":
