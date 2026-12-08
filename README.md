@@ -36,6 +36,7 @@
 - [🌐 Jaringan sumber](#jaringan-sumber)
 - [🧩 Kanal dan perintah upstream](#kanal-dan-perintah-upstream)
 - [🖥️ UI lokal: pencarian tersimpan](#ui-lokal-pencarian-tersimpan)
+- [🤖 MCP server (eksperimental)](#mcp-server-eksperimental)
 - [🔒 Privasi dan keamanan](#privasi-dan-keamanan)
 - [📜 Asal-usul dan lisensi](#asal-usul-dan-lisensi)
 
@@ -210,6 +211,28 @@ spy-agent watch
 ```
 
 Parameter yang dapat disimpan harus ditulis sebagai pasangan `--nama nilai`. Nama kanal/aksi dan argumen divalidasi terhadap definisi kanal lokal. Perubahan hasil hanya dapat dibandingkan bila item punya URL atau judul stabil.
+
+## MCP server (eksperimental)
+
+Spy Agent bisa **dimount sebagai MCP server** sehingga agent (Claude Desktop, Claude Code, Cursor, Cline, Zed, …) mendapatkan tool `search`, `read`, `diff`, `list_channels`, `list_saved`, dan `run_saved` secara langsung — tanpa perlu menulis perintah CLI.
+
+Server ini menggunakan transport **stdio** (jalur pipa di komputer yang sama), sehingga **tidak butuh hosting**: agent di perangkat kamu yang menjalankan prosesnya.
+
+```bash
+spy-agent mcp
+```
+
+Contoh konfigurasi di client MCP (mis. `claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "spy-agent": { "command": "spy-agent", "args": ["mcp"] }
+  }
+}
+```
+
+Setelah dimount, agent bisa memanggil mis. `search({query:"ai agent"})` dan langsung mendapat snapshot ber-tag `source` yang siap di-`diff`. Versi remote (HTTP) untuk agent cloud belum disertakan; untuk itu diperlukan layanan compute tersendiri (bukan GitHub Pages).
 
 ## Privasi dan keamanan
 
