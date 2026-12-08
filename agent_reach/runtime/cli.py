@@ -51,6 +51,7 @@ HELP = """Spy Agent — local-first monitoring for public web/channel searches (
   spy-agent <channel> <action> [args]         run a channel action
   spy-agent diff BEFORE.json AFTER.json       compare local result snapshots
   spy-agent search "QUERY" [--channels c1,c2]   cross-channel search → one snapshot
+  spy-agent mcp                                serve the Spy Agent tools over MCP (stdio)
   spy-agent save NAME CHANNEL ACTION --key VALUE  save reusable search
   spy-agent saved                             list saved searches
   spy-agent run ID                            rerun a saved search
@@ -587,6 +588,13 @@ def _cmd_search(args: Sequence[str]) -> int:
     return _emit(result)
 
 
+def _cmd_mcp(args: Sequence[str]) -> int:
+    import agent_reach.mcp_server as mcp_server
+
+    mcp_server.serve()
+    return 0
+
+
 def _cmd_watch(command: str, args: Sequence[str]) -> int:
     try:
         from agent_reach.watch_server import serve
@@ -668,6 +676,8 @@ def main(argv: Sequence[str]) -> int:
         return _cmd_read(rest)
     if head == "search":
         return _cmd_search(rest)
+    if head == "mcp":
+        return _cmd_mcp(rest)
     if head == "login":
         return _cmd_login(rest)
     if head == "logout":
