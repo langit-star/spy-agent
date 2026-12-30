@@ -1,7 +1,5 @@
 <div align="center">
 
-<a href="index.html"><strong>↗ BUKA UI INTERAKTIF SPY AGENT</strong></a> · [Live demo via GitHub Pages](https://langit-star.github.io/spy-agent/)
-
 <img src="docs/assets/spy-agent-mark.svg" alt="Spy Agent radar mark" width="90" height="90">
 
 <img src="docs/assets/spy-agent-hero.svg" alt="Spy Agent — Watch the signal" width="100%">
@@ -20,7 +18,6 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](#mulai-cepat)
 [![Read-only](https://img.shields.io/badge/Read--only-true-9cf?style=for-the-badge)](#privasi-dan-keamanan)
 [![GitHub issues](https://img.shields.io/github/issues/langit-star/spy-agent?style=for-the-badge)](https://github.com/langit-star/spy-agent/issues)
-[![Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-8A2BE2?style=for-the-badge)](https://langit-star.github.io/spy-agent/)
 
 </div>
 
@@ -188,7 +185,7 @@ Contoh format perintah kanal: `spy-agent <kanal> <aksi> [argumen]`. Ketersediaan
 
 ## UI lokal: pencarian tersimpan
 
-GitHub Pages hanya menampilkan landing page statis; ia tidak menjalankan pencarian atau menerima hasil pribadi. Untuk memakai dashboard yang terhubung ke kanal lokal, pasang Spy Agent, lalu jalankan:
+Untuk memakai dashboard yang terhubung ke kanal lokal, pasang Spy Agent lalu jalankan:
 
 ```bash
 spy-agent watch
@@ -232,7 +229,7 @@ Contoh konfigurasi di client MCP (mis. `claude_desktop_config.json`):
 }
 ```
 
-Setelah dimount, agent bisa memanggil mis. `search({query:"ai agent"})` dan langsung mendapat snapshot ber-tag `source` yang siap di-`diff`. Versi remote (HTTP) untuk agent cloud belum disertakan; untuk itu diperlukan layanan compute tersendiri (bukan GitHub Pages).
+Setelah dimount, agent bisa memanggil mis. `search({query:"ai agent"})` dan langsung mendapat snapshot ber-tag `source` yang siap di-`diff`. Versi remote (HTTP) untuk agent cloud belum disertakan; untuk itu diperlukan layanan compute tersendiri.
 
 ## Privasi dan keamanan
 
@@ -251,6 +248,6 @@ Kontribusi dan isu: [GitHub Issues](https://github.com/langit-star/spy-agent/iss
 
 <div align="center">
 
-Made with 🕵️ by the Spy Agent project · [Issues](https://github.com/langit-star/spy-agent/issues) · [Demo](https://langit-star.github.io/spy-agent/)
+Made with 🕵️ by the Spy Agent project · [Issues](https://github.com/langit-star/spy-agent/issues)
 
 </div>
