@@ -1,0 +1,106 @@
+name: Ubuntu 24.04 LTS (Noble) SSH
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ssh-server:
+    name: Ubuntu 24.04 LTS (Noble)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Install & Configure OpenSSH (Ubuntu 24.04 LTS (Noble))
+        env:
+          SSH_USERNAME: 'root'
+          SSH_PASSWORD: '12345678'
+          INLINE_SSH_PUBLIC_KEY: ''
+          SECRET_SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -y
+          sudo apt-get install -y openssh-server curl dnsutils
+          sudo mkdir -p /run/sshd
+          sudo ssh-keygen -A
+
+          if [ "$SSH_USERNAME" != "root" ]; then
+            if ! id -u "$SSH_USERNAME" >/dev/null 2>&1; then
+              sudo useradd -m -s /bin/bash "$SSH_USERNAME"
+            fi
+            sudo usermod -aG sudo "$SSH_USERNAME" || true
+            echo "$SSH_USERNAME ALL=(ALL) NOPASSWD:ALL" | sudo tee "/etc/sudoers.d/90-$SSH_USERNAME" > /dev/null
+            sudo chmod 440 "/etc/sudoers.d/90-$SSH_USERNAME"
+          else
+            sudo usermod -s /bin/bash root
+          fi
+
+          printf '%s:%s\n' "$SSH_USERNAME" "$SSH_PASSWORD" | sudo chpasswd
+
+          if [ -d /etc/ssh/sshd_config.d ]; then
+            sudo sed -i 's/^PasswordAuthentication.*/PasswordAuthentication yes/g' /etc/ssh/sshd_config.d/*.conf 2>/dev/null || true
+            sudo sed -i 's/^PermitRootLogin.*/PermitRootLogin yes/g' /etc/ssh/sshd_config.d/*.conf 2>/dev/null || true
+          fi
+
+          sudo tee /etc/ssh/sshd_config.d/00-custom-ssh.conf > /dev/null <<EOF
+          Port 22
+          AddressFamily any
+          ListenAddress 0.0.0.0
+          ListenAddress ::
+          PermitRootLogin yes
+          PasswordAuthentication yes
+          PubkeyAuthentication yes
+          KbdInteractiveAuthentication yes
+          UsePAM yes
+          AllowTcpForwarding yes
+          EOF
+
+          USER_HOME=$(getent passwd "$SSH_USERNAME" | cut -d: -f6)
+          sudo mkdir -p "$USER_HOME/.ssh"
+          sudo chmod 700 "$USER_HOME/.ssh"
+          sudo touch "$USER_HOME/.ssh/authorized_keys"
+          sudo chmod 600 "$USER_HOME/.ssh/authorized_keys"
+          if [ -n "$INLINE_SSH_PUBLIC_KEY" ]; then
+            printf '%s\n' "$INLINE_SSH_PUBLIC_KEY" | sudo tee -a "$USER_HOME/.ssh/authorized_keys" > /dev/null
+          fi
+          if [ -n "$SECRET_SSH_PUBLIC_KEY" ]; then
+            printf '%s\n' "$SECRET_SSH_PUBLIC_KEY" | sudo tee -a "$USER_HOME/.ssh/authorized_keys" > /dev/null
+          fi
+          sudo chown -R "$SSH_USERNAME:$SSH_USERNAME" "$USER_HOME/.ssh"
+
+          sudo sshd -t
+          sudo systemctl enable ssh || true
+          sudo systemctl restart ssh || sudo service ssh restart
+
+      - name: Start Pinggy Tunnel (Forward Port 22)
+        env:
+          SSH_USERNAME: 'root'
+          SSH_PASSWORD: '12345678'
+        run: |
+          set -euo pipefail
+          nohup script -qfc "ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -R0:localhost:22 tcp@a.pinggy.io" /dev/null > /tmp/pinggy.log 2>&1 &
+          TCP_URL=""
+          for i in $(seq 1 20); do
+            TCP_URL=$(sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' /tmp/pinggy.log 2>/dev/null | tr -d '\r' | grep -oE 'tcp://[a-zA-Z0-9.-]+:[0-9]+' | head -n1 || true)
+            [ -n "$TCP_URL" ] && break
+            sleep 1
+          done
+          [ -z "$TCP_URL" ] && { cat /tmp/pinggy.log || true; exit 1; }
+          HOST=$(echo "$TCP_URL" | sed 's|tcp://||' | cut -d: -f1)
+          PORT=$(echo "$TCP_URL" | sed 's|tcp://||' | cut -d: -f2)
+          PINGGY_IP=$(getent ahostsv4 "$HOST" | awk '{print $1; exit}' || dig +short "$HOST" @1.1.1.1 | grep -E '^[0-9]+\.' | head -n1 || true)
+          echo "========================================================"
+          echo "OS         : Ubuntu 24.04 LTS (Noble)"
+          [ -n "$PINGGY_IP" ] && echo "Via IP     : ssh $SSH_USERNAME@$PINGGY_IP -p $PORT"
+          echo "Via Domain : ssh $SSH_USERNAME@$HOST -p $PORT"
+          echo "Password   : $SSH_PASSWORD"
+          echo "Stop Job   : touch /tmp/stop-ssh"
+          echo "========================================================"
+
+      - name: Keep SSH Session Alive
+        run: |
+          END_TIME=$(( $(date +%s) + 60 * 60 ))
+          while [ $(date +%s) -lt $END_TIME ]; do
+            if [ -f /tmp/stop-ssh ]; then break; fi
+            
+            sleep 10
+          done
